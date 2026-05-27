@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVA Sistemas PRO</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI';
+background:linear-gradient(135deg,#6c5ce7,#00cec9);
+color:#2d3436;
+}
+
+header{
+text-align:center;
+color:white;
+padding:20px;
+}
+
+nav{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+background:#2d3436;
+}
+
+nav button{
+background:none;
+border:none;
+color:white;
+padding:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+section{display:none;padding:20px;}
+.active{display:block;animation:fade .5s;}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.card{
+background:white;
+border-radius:12px;
+padding:15px;
+margin:10px 0;
+box-shadow:0 5px 15px rgba(0,0,0,.3);
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+background:#00b894;
+color:white;
+}
+
+.progress{
+height:20px;
+background:#dfe6e9;
+border-radius:10px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.progress-bar{
+height:100%;
+background:#00b894;
+width:0%;
+}
+
+/* Drag */
+.draggable{
+padding:10px;
+background:#ffeaa7;
+margin:5px;
+cursor:grab;
+}
+
+.drop{
+border:2px dashed gray;
+padding:20px;
+margin:10px;
+}
+
+.correct{background:#55efc4;}
+.wrong{background:#ff7675;}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>OVA Sistemas</h1>
+<p>Entrada - Proceso - Salida - Retroalimentación</p>
+<p><b>Rexy David Chirinos</b></p>
+
+<div class="progress">
+<div id="bar" class="progress-bar"></div>
+</div>
+
+<p>Puntaje: <span id="score">0</span>/100</p>
+</header>
+
+<nav>
+<button onclick="show('inicio')">Inicio</button>
+<button onclick="show('teoria')">Teoría</button>
+<button onclick="show('ejemplo')">Ejemplo</button>
+<button onclick="show('ejercicios')">Ejercicios</button>
+<button onclick="show('juegos')">Juegos</button>
+<button onclick="show('quiz')">Quiz</button>
+<button onclick="show('video')">Video</button>
+</nav>
+
+<section id="inicio" class="active">
+<div class="card">
+<h2>Contexto</h2>
+<p>Un sistema es un conjunto de elementos interrelacionados que trabajan juntos.</p>
+</div>
+</section>
+
+<section id="teoria">
+<div class="card">
+<ul>
+<li>Entrada: recursos</li>
+<li>Proceso: transformación</li>
+<li>Salida: resultado</li>
+<li>Retroalimentación: mejora</li>
+</ul>
+</div>
+</section>
+
+<section id="ejemplo">
+<div class="card">
+<h2>Ejemplo Restaurante</h2>
+<p>Entrada → ingredientes</p>
+<p>Proceso → cocina</p>
+<p>Salida → comida</p>
+<p>Retroalimentación → cliente</p>
+</div>
+</section>
+
+<section id="ejercicios">
+<div class="card">
+<h2>Drag & Drop</h2>
+
+<div id="proceso" class="draggable" draggable="true" ondragstart="drag(event)">Proceso</div>
+
+<div class="drop" ondrop="drop(event)" ondragover="allow(event)">
+Zona: transforma recursos
+</div>
+
+</div>
+</section>
+
+<section id="juegos">
+<div class="card">
+<h2>Memoria</h2>
+<button onclick="memoria()">Mostrar</button>
+<p id="mem"></p>
+</div>
+
+<div class="card">
+<h2>Pregunta rápida</h2>
+<button onclick="game(true)">Retroalimentación</button>
+<button onclick="game(false)">Entrada</button>
+<p id="game"></p>
+</div>
+</section>
+
+<section id="quiz">
+<div class="card">
+<h2>Quiz con tiempo</h2>
+<p id="q">¿Qué transforma la entrada?</p>
+
+<button onclick="quiz(true)">Proceso</button>
+<button onclick="quiz(false)">Salida</button>
+
+<p id="timer">Tiempo: 10</p>
+<p id="resultado"></p>
+</div>
+</section>
+
+<section id="video">
+<div class="card">
+<h2>Video</h2>
+https://www.youtube.com/embed/2w4F6bCq3gE</iframe>
+</div>
+</section>
+
+<script>
+
+let score=0;
+let progress=0;
+
+function update(){
+document.getElementById("score").innerText=score;
+document.getElementById("bar").style.width=progress+"%";
+}
+
+function add(points){
+score+=points;
+progress+=10;
+update();
+}
+
+/* navegación */
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* drag */
+function allow(e){e.preventDefault();}
+function drag(e){e.dataTransfer.setData("text",e.target.id);}
+
+function drop(e){
+e.preventDefault();
+let data=e.dataTransfer.getData("text");
+if(data==="proceso"){
+e.target.classList.add("correct");
+add(20);
+}else{
+e.target.classList.add("wrong");
+}
+}
+
+/* memoria */
+function memoria(){
+document.getElementById("mem").innerText=
+"Entrada→Recursos | Proceso→Transformación | Salida→Resultado | Retroalimentación→Mejora";
+add(10);
+}
+
+/* juego */
+function game(ok){
+document.getElementById("game").innerText=ok?"✅":"❌";
+if(ok) add(10);
+}
+
+/* quiz + timer */
+let time=10;
+let interval=setInterval(()=>{
+if(time>0){
+time--;
+document.getElementById("timer").innerText="Tiempo: "+time;
+}
+},1000);
+
+function quiz(ok){
+if(ok){
+document.getElementById("resultado").innerText="✅ Correcto";
+add(20);
+}else{
+document.getElementById("resultado").innerText="❌ Incorrecto";
+}
+}
+
+</script>
+
+</body>
+</html>
